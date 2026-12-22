@@ -1,0 +1,72 @@
+{% extends 'institutes/base.html' %}
+{% load static %}
+{% block title %}Login | Best IT Training Pune{% endblock %}
+{% block content %}
+<section class="auth-scene auth-login-scene">
+    <div class="auth-orb auth-orb-one"></div>
+    <div class="auth-orb auth-orb-two"></div>
+    <div class="auth-orb auth-orb-three"></div>
+
+    <div class="auth-shell auth-login-shell">
+        <aside class="auth-art-panel auth-login-art">
+            <div class="auth-art-grid"></div>
+            <a class="auth-brand" href="{% url 'institutes:home' %}">
+                <span class="auth-brand-mark">IT</span>
+                <span>BEST IT TRAINING <small>PUNE</small></span>
+            </a>
+            <div class="auth-art-copy">
+                <span class="auth-eyebrow"><i></i> YOUR NEXT CHAPTER STARTS HERE</span>
+                <h1>Unlock your<br><em>potential.</em></h1>
+                <p>Find the right IT course, compare Pune institutes and take the next step towards your career.</p>
+                <div class="auth-benefit-list">
+                    <div><span>✓</span> Discover trusted training institutes</div>
+                    <div><span>✓</span> Compare courses and fees</div>
+                    <div><span>✓</span> Save favourites and book free demos</div>
+                </div>
+            </div>
+            <div class="auth-art-bottom"><span>LEARN</span><b>·</b><span>BUILD</span><b>·</b><span>GROW</span></div>
+            <div class="auth-glass-orbit orbit-a"></div>
+            <div class="auth-glass-orbit orbit-b"></div>
+        </aside>
+
+        <div class="auth-form-panel">
+            <div class="auth-form-inner">
+                <div class="auth-mobile-brand"><span class="auth-brand-mark">IT</span> BEST IT TRAINING</div>
+                <div class="auth-heading-icon" aria-hidden="true">✦</div>
+                <span class="auth-kicker">WELCOME BACK</span>
+                <h2>Sign in to continue</h2>
+                <p class="auth-subtitle">Use the same secure login for student and administrator accounts.</p>
+
+                {% if form and form.non_field_errors %}<div class="auth-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+
+                <form method="post" class="auth-form" id="loginForm" novalidate>
+                    {% csrf_token %}
+                    <div class="auth-field">
+                        <label for="loginUsername">Username</label>
+                        <div class="auth-input-wrap">
+                            <span class="auth-input-symbol" aria-hidden="true">◎</span>
+                            <input id="loginUsername" name="username" type="text" placeholder="Enter your username" autocomplete="username" required autofocus>
+                        </div>
+                        <small class="auth-field-error" data-error-for="loginUsername"></small>
+                    </div>
+                    <div class="auth-field">
+                        <div class="auth-label-row"><label for="loginPassword">Password</label></div>
+                        <div class="auth-input-wrap">
+                            <span class="auth-input-symbol" aria-hidden="true">⌑</span>
+                            <input id="loginPassword" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                            <button class="auth-show-password" type="button" data-toggle-password="loginPassword" aria-label="Show password">Show</button>
+                        </div>
+                        <small class="auth-field-error" data-error-for="loginPassword"></small>
+                        <small class="auth-caps-warning" id="loginCapsWarning" hidden>Caps Lock is on.</small>
+                    </div>
+                    <button class="auth-submit" type="submit"><span>Login to your account</span><b aria-hidden="true">→</b></button>
+                </form>
+
+                <div class="auth-switch-line">New student? <a href="{% url 'institutes:register' %}">Create an account <span>↗</span></a></div>
+                <div class="auth-secure-note"><span>▣</span> One login · Role-based access · Secure authentication</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/auth-pages.js' %}" defer></script>{% endblock %}

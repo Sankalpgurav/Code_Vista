@@ -1,0 +1,76 @@
+{% extends 'institutes/base.html' %}
+{% load static %}
+{% block title %}Admin Dashboard | Best IT Training Pune{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/admin_dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-brand"><span class="admin-brand-icon">IT</span><span><strong>Admin Panel</strong><small>Best IT Training Pune</small></span></div>
+    <div class="admin-profile"><div class="profile-avatar">{{ request.user.username|first|upper }}</div><div><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Administrator</small></div><span class="online-dot"></span></div>
+    <nav class="admin-menu" aria-label="Admin navigation">
+      <a class="active" href="{% url 'institutes:admin-dashboard' %}"><span>▦</span> Dashboard</a>
+      <a href="/admin/institutes/institute/"><span>▤</span> Institutes</a>
+      <a href="/admin/institutes/course/"><span>▣</span> Courses</a>
+      <a href="/admin/auth/user/"><span>♙</span> Students & Accounts</a>
+      <a href="/admin/institutes/enquiry/"><span>✉</span> Enquiries <em>{{ pending_enquiries }}</em></a>
+      <a href="/admin/institutes/demobooking/"><span>▣</span> Demo Bookings <em>{{ pending_bookings }}</em></a>
+      <a href="/admin/institutes/review/"><span>☆</span> Reviews <em>{{ pending_reviews }}</em></a>
+      <div class="menu-separator"></div>
+      <a href="{% url 'institutes:export-enquiries' %}"><span>⇩</span> Reports & Export</a>
+      <a href="/admin/"><span>⚙</span> Django Admin</a>
+      <a href="{% url 'institutes:home' %}"><span>↗</span> View Website</a>
+    </nav>
+    <div class="sidebar-footer"><span class="sidebar-footer-mark">●</span> Platform is running <small>Administrator access</small></div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-topbar"><div><span class="breadcrumb">Workspace /</span> <strong>Dashboard</strong></div><div class="topbar-right"><span class="today-label">{{ today|date:'l, d M Y' }}</span><span class="admin-top-avatar">{{ request.user.username|first|upper }}</span></div></header>
+    <section class="dashboard-heading"><div><p class="eyebrow">OVERVIEW</p><h1>Dashboard</h1><p class="welcome-line">Welcome back, {{ request.user.get_full_name|default:request.user.username }}. Here's what's happening with your platform.</p></div><a class="report-button" href="{% url 'institutes:export-enquiries' %}"><span>⇩</span> Export Enquiries</a></section>
+
+    <section class="stats-grid" aria-label="Platform statistics">
+      <article class="stat-card stat-blue"><div class="stat-top"><span class="stat-icon">▤</span><span class="stat-tag">Platform</span></div><p>Total Institutes</p><div class="stat-bottom"><strong>{{ institute_count }}</strong><small>{{ active_institute_count }} active</small></div><a href="/admin/institutes/institute/">View institutes →</a></article>
+      <article class="stat-card stat-violet"><div class="stat-top"><span class="stat-icon">♙</span><span class="stat-tag">Community</span></div><p>Registered Students</p><div class="stat-bottom"><strong>{{ student_count }}</strong><small>Accounts</small></div><a href="/admin/auth/user/">View students →</a></article>
+      <article class="stat-card stat-orange"><div class="stat-top"><span class="stat-icon">✉</span><span class="stat-tag">Leads</span></div><p>Total Enquiries</p><div class="stat-bottom"><strong>{{ enquiry_count }}</strong><small>{{ pending_enquiries }} pending</small></div><a href="/admin/institutes/enquiry/">Manage enquiries →</a></article>
+      <article class="stat-card stat-green"><div class="stat-top"><span class="stat-icon">▣</span><span class="stat-tag">Sessions</span></div><p>Demo Bookings</p><div class="stat-bottom"><strong>{{ booking_count }}</strong><small>{{ pending_bookings }} pending</small></div><a href="/admin/institutes/demobooking/">Manage bookings →</a></article>
+    </section>
+
+    <section class="charts-grid">
+      <article class="panel chart-panel"><div class="panel-heading"><div><h2>Enquiry Overview</h2><p>Monthly enquiry submissions · Last 6 months</p></div><span class="panel-icon blue-icon">⌁</span></div><div class="chart-wrap"><canvas id="enquiryTrendChart" aria-label="Monthly enquiry trend chart"></canvas></div></article>
+      <article class="panel chart-panel"><div class="panel-heading"><div><h2>Enquiry Status</h2><p>Current enquiry pipeline</p></div><span class="panel-icon purple-icon">◉</span></div><div class="donut-wrap"><div class="donut-canvas"><canvas id="enquiryStatusChart" aria-label="Enquiry status doughnut chart"></canvas></div><div class="chart-legend" id="enquiryLegend"></div></div></article>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel activity-panel"><div class="panel-heading"><div><h2>Recent Enquiries</h2><p>Latest student enquiries received</p></div><a class="view-all" href="/admin/institutes/enquiry/">View all →</a></div><div class="table-scroll"><table class="admin-table"><thead><tr><th>STUDENT</th><th>COURSE</th><th>INSTITUTE</th><th>STATUS</th><th>DATE</th><th>UPDATE</th></tr></thead><tbody>{% for e in recent_enquiries %}<tr><td><strong>{{ e.name }}</strong><small>{{ e.email }}</small></td><td>{{ e.get_course_display }}</td><td>{{ e.institute.name|default:'Not selected' }}</td><td><span class="status-pill status-{{ e.status }}">{{ e.get_status_display }}</span></td><td>{{ e.created_at|date:'d M Y' }}</td><td><form class="status-form" method="post" action="{% url 'institutes:update-enquiry-status' e.pk %}">{% csrf_token %}<select name="status" aria-label="Update enquiry status"><option value="pending" {% if e.status == 'pending' %}selected{% endif %}>Pending</option><option value="contacted" {% if e.status == 'contacted' %}selected{% endif %}>Contacted</option><option value="enrolled" {% if e.status == 'enrolled' %}selected{% endif %}>Enrolled</option><option value="rejected" {% if e.status == 'rejected' %}selected{% endif %}>Rejected</option></select><button type="submit">Save</button></form></td></tr>{% empty %}<tr><td colspan="6" class="empty-state">No enquiries received yet.</td></tr>{% endfor %}</tbody></table></div></article>
+      <article class="panel booking-panel"><div class="panel-heading"><div><h2>Demo Bookings</h2><p>Upcoming student requests</p></div><a class="view-all" href="/admin/institutes/demobooking/">View all →</a></div><div class="booking-list">{% for b in recent_bookings %}<div class="booking-item"><div class="booking-date"><strong>{{ b.preferred_date|date:'d' }}</strong><small>{{ b.preferred_date|date:'M' }}</small></div><div class="booking-info"><strong>{{ b.user.username }}</strong><span>{{ b.course }} · {{ b.institute.name }}</span><small>{{ b.preferred_time|default:'Time not specified' }}</small></div><span class="status-pill status-{{ b.status }}">{{ b.get_status_display }}</span></div>{% empty %}<p class="empty-state">No demo bookings yet.</p>{% endfor %}</div></article>
+    </section>
+
+    <section class="quick-stats-grid"><article class="mini-stat"><span class="mini-icon mini-course">▣</span><div><small>Course Catalogue</small><strong>{{ course_count }}</strong></div><a href="/admin/institutes/course/">Manage →</a></article><article class="mini-stat"><span class="mini-icon mini-review">☆</span><div><small>Student Reviews</small><strong>{{ review_count }}</strong><small>{{ pending_reviews }} awaiting approval</small></div><a href="/admin/institutes/review/">Moderate →</a></article><article class="mini-stat"><span class="mini-icon mini-approved">✓</span><div><small>Approved Reviews</small><strong>{{ approved_review_count }}</strong><small>Published feedback</small></div><a href="/admin/institutes/review/">View →</a></article></section>
+    <footer class="admin-page-footer">© 2026 Best IT Training Pune <span>Administrator workspace</span></footer>
+  </main>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (!window.Chart) return;
+  const labels = {{ monthly_labels|safe }};
+  const monthlyData = {{ monthly_enquiries|safe }};
+  const statusLabels = {{ enquiry_status_labels|safe }};
+  const statusData = {{ enquiry_status_values|safe }};
+  const bookingData = {{ booking_status_values|safe }};
+  const gridColor = 'rgba(148, 163, 184, .16)';
+  new Chart(document.getElementById('enquiryTrendChart'), {
+    type: 'line', data: { labels, datasets: [{ label: 'Enquiries', data: monthlyData, borderColor: '#3478f6', backgroundColor: 'rgba(52,120,246,.10)', fill: true, tension: .38, borderWidth: 3, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: '#fff', pointBorderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#172033', padding: 12, displayColors: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0, color: '#8792a5' }, grid: { color: gridColor, drawBorder: false } }, x: { ticks: { color: '#8792a5' }, grid: { display: false } } } }
+  });
+  const doughnutColors = ['#f5a524', '#3478f6', '#20b486', '#ef6b73'];
+  new Chart(document.getElementById('enquiryStatusChart'), {
+    type: 'doughnut', data: { labels: statusLabels, datasets: [{ data: statusData, backgroundColor: doughnutColors, borderWidth: 0, hoverOffset: 5 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: { backgroundColor: '#172033', padding: 10 } } }
+  });
+  const legend = document.getElementById('enquiryLegend');
+  statusLabels.forEach((label, i) => { const row = document.createElement('div'); row.className = 'legend-row'; row.innerHTML = '<span class="legend-dot" style="background:' + doughnutColors[i] + '"></span><span>' + label + '</span><strong>' + (statusData[i] || 0) + '</strong>'; legend.appendChild(row); });
+})();
+</script>
+{% endblock %}

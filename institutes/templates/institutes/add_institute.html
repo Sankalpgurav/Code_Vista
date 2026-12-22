@@ -1,0 +1,240 @@
+{% extends 'institutes/base.html' %}
+{% load static %}
+
+{% block title %}{% if institute %}Edit Institute{% else %}Add Pune Institute{% endif %} - Best IT Training Pune{% endblock %}
+
+{% block add_active %}active{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title animate-fade-up">{% if institute %}Edit Institute{% else %}Add New Pune Institute{% endif %}</h1>
+        <p class="page-subtitle animate-fade-up-delay">{% if institute %}Update the details for {{ institute.name }}{% else %}Register an IT training institute in Pune so students can easily discover and contact it{% endif %}</p>
+    </div>
+</section>
+
+<!-- Add Institute Form Section -->
+<section class="section">
+    <div class="container container-md">
+        <div class="form-card animate-fade-up">
+            <div class="form-header">
+                <div class="form-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                </div>
+                <h2>{% if institute %}Update Details{% else %}Institute Information{% endif %}</h2>
+                <p>Provide accurate contact, locality, and course information for students</p>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" class="institute-form" id="instituteForm">
+                {% csrf_token %}
+
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Basic &amp; Contact Information</h3>
+                    <div class="form-group"><label>Institute Logo</label>{{ form.logo }}</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="{{ form.name.id_for_label }}">Institute Name *</label>
+                            {{ form.name }}
+                            <span class="form-hint">Enter the official name of your institute</span>
+                            {% if form.name.errors %}
+                            <span class="form-error">{{ form.name.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.email.id_for_label }}">Email Address *</label>
+                            {{ form.email }}
+                            <span class="form-hint">Primary enquiry email</span>
+                            {% if form.email.errors %}
+                            <span class="form-error">{{ form.email.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.phone.id_for_label }}">Phone Number *</label>
+                            {{ form.phone }}
+                            <span class="form-hint">Primary contact number</span>
+                            {% if form.phone.errors %}
+                            <span class="form-error">{{ form.phone.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.whatsapp_number.id_for_label }}">WhatsApp Number</label>
+                            {{ form.whatsapp_number }}
+                            <span class="form-hint">For instant student WhatsApp enquiries</span>
+                            {% if form.whatsapp_number.errors %}
+                            <span class="form-error">{{ form.whatsapp_number.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.website.id_for_label }}">Website</label>
+                            {{ form.website }}
+                            <span class="form-hint">Official website URL (optional)</span>
+                            {% if form.website.errors %}
+                            <span class="form-error">{{ form.website.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Pune Location &amp; Address</h3>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="{{ form.address.id_for_label }}">Full Address *</label>
+                            {{ form.address }}
+                            <span class="form-hint">Building, Floor, Road, Landmark</span>
+                            {% if form.address.errors %}
+                            <span class="form-error">{{ form.address.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.area.id_for_label }}">Pune Area / Locality *</label>
+                            {{ form.area }}
+                            <span class="form-hint">E.g., Shivajinagar, Wakad, Deccan, Kothrud</span>
+                            {% if form.area.errors %}
+                            <span class="form-error">{{ form.area.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.city.id_for_label }}">City *</label>
+                            {{ form.city }}
+                            <span class="form-hint">City name (default: Pune)</span>
+                            {% if form.city.errors %}
+                            <span class="form-error">{{ form.city.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.state.id_for_label }}">State *</label>
+                            {{ form.state }}
+                            <span class="form-hint">State name</span>
+                            {% if form.state.errors %}
+                            <span class="form-error">{{ form.state.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.pincode.id_for_label }}">Pincode *</label>
+                            {{ form.pincode }}
+                            <span class="form-hint">6-digit Pune pincode (e.g., 411004)</span>
+                            {% if form.pincode.errors %}
+                            <span class="form-error">{{ form.pincode.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Institute Details -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Training &amp; Batch Details</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.established_year.id_for_label }}">Established Year *</label>
+                            {{ form.established_year }}
+                            <span class="form-hint">Year of establishment</span>
+                            {% if form.established_year.errors %}
+                            <span class="form-error">{{ form.established_year.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.training_mode.id_for_label }}">Training Mode *</label>
+                            {{ form.training_mode }}
+                            <span class="form-hint">Online, Offline, or Hybrid</span>
+                            {% if form.training_mode.errors %}
+                            <span class="form-error">{{ form.training_mode.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.batch_timings.id_for_label }}">Batch Timings</label>
+                            {{ form.batch_timings }}
+                            <span class="form-hint">E.g., Weekday &amp; Weekend Batches</span>
+                            {% if form.batch_timings.errors %}
+                            <span class="form-error">{{ form.batch_timings.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.course_duration.id_for_label }}">Course Duration</label>
+                            {{ form.course_duration }}
+                            <span class="form-hint">E.g., 3 - 6 Months</span>
+                            {% if form.course_duration.errors %}
+                            <span class="form-error">{{ form.course_duration.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.fee_range.id_for_label }}">Approx. Fee Range</label>
+                            {{ form.fee_range }}
+                            <span class="form-hint">E.g., ₹25,000 - ₹45,000</span>
+                            {% if form.fee_range.errors %}
+                            <span class="form-error">{{ form.fee_range.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label for="{{ form.placement_assistance.id_for_label }}" class="checkbox-label">
+                                {{ form.placement_assistance }}
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">Placement Assistance Available</span>
+                            </label>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="{{ form.description.id_for_label }}">Description *</label>
+                            {{ form.description }}
+                            <span class="form-hint">Describe your institute, trainers, labs, and placement support</span>
+                            {% if form.description.errors %}
+                            <span class="form-error">{{ form.description.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Courses & Rating -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Courses &amp; Rating</h3>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="{{ form.courses_offered.id_for_label }}">Courses Offered *</label>
+                            {{ form.courses_offered }}
+                            <span class="form-hint">Enter courses separated by commas (e.g., Python Full Stack, Java, Data Science)</span>
+                            {% if form.courses_offered.errors %}
+                            <span class="form-error">{{ form.courses_offered.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.rating.id_for_label }}">Rating</label>
+                            {{ form.rating }}
+                            <span class="form-hint">Initial rating (0 to 5)</span>
+                            {% if form.rating.errors %}
+                            <span class="form-error">{{ form.rating.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label for="{{ form.is_active.id_for_label }}" class="checkbox-label">
+                                {{ form.is_active }}
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">Active Institute</span>
+                            </label>
+                            <span class="form-hint">Uncheck to hide from listings</span>
+                            {% if form.is_active.errors %}
+                            <span class="form-error">{{ form.is_active.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <a href="{% url 'institutes:institutes' %}" class="btn btn-outline btn-lg">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        {% if institute %}Update Institute{% else %}Add Institute{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

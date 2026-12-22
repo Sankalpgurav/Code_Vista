@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Best IT Training Pune{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="{% url 'institutes:home' %}" class="logo">
+                <span class="logo-monogram">IT</span>
+                <span>Best IT Training <small class="logo-city">Pune</small></span>
+            </a>
+            <div class="nav-links">
+                <a href="{% url 'institutes:home' %}" class="nav-link {% block home_active %}{% endblock %}">Home</a>
+                <a href="{% url 'institutes:institutes' %}" class="nav-link {% block institutes_active %}{% endblock %}">Pune Institutes</a>
+                <a href="{% url 'institutes:enquiry' %}" class="nav-link {% block enquiry_active %}{% endblock %}">Quick Enquiry</a>
+                {% if user.is_authenticated %}{% if user.is_staff %}<a href="{% url 'institutes:admin-dashboard' %}" class="nav-link">Admin Dashboard</a>{% else %}<a href="{% url 'institutes:student-dashboard' %}" class="nav-link">My Dashboard</a>{% endif %}<form method="post" action="{% url 'institutes:logout' %}" style="display:inline">{% csrf_token %}<button class="nav-link" type="submit" style="background:none;border:0;cursor:pointer">Logout</button></form>{% else %}<a href="{% url 'institutes:login' %}" class="nav-link">Login</a><a href="{% url 'institutes:register' %}" class="nav-link btn-primary">Student Register</a>{% endif %}
+            </div>
+            <button class="mobile-menu-btn" aria-label="Toggle navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu">
+        <a href="{% url 'institutes:home' %}" class="mobile-link">Home</a>
+        <a href="{% url 'institutes:institutes' %}" class="mobile-link">Pune Institutes</a>
+        <a href="{% url 'institutes:enquiry' %}" class="mobile-link">Quick Enquiry</a>
+        {% if user.is_authenticated %}<a href="{% url 'institutes:student-dashboard' %}" class="mobile-link">My Dashboard</a><form method="post" action="{% url 'institutes:logout' %}">{% csrf_token %}<button class="mobile-link" type="submit">Logout</button></form>{% else %}<a href="{% url 'institutes:login' %}" class="mobile-link">Login</a><a href="{% url 'institutes:register' %}" class="mobile-link">Student Register</a>{% endif %}
+    </div>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} fade-in">
+            <span>{{ message }}</span>
+            <button class="alert-close" aria-label="Close alert">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3 class="footer-title">
+                        <span class="logo-icon">&#128218;</span>
+                        Best IT Training Pune
+                    </h3>
+                    <p class="footer-desc">Helping students across Pune discover verified IT training institutes, compare courses &amp; fees, and connect directly for enquiries.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'institutes:home' %}">Home</a></li>
+                        <li><a href="{% url 'institutes:institutes' %}">Browse Pune Institutes</a></li>
+                        <li><a href="{% url 'institutes:enquiry' %}">Submit Enquiry</a></li>
+                        <li><a href="{% url 'institutes:login' %}">Login</a></li>
+                        <li><a href="/admin/">Admin Login</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Popular Courses</h4>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'institutes:institutes' %}?q=Python">Python Full Stack</a></li>
+                        <li><a href="{% url 'institutes:institutes' %}?q=Java">Java Full Stack</a></li>
+                        <li><a href="{% url 'institutes:institutes' %}?q=Data+Science">Data Science &amp; AI</a></li>
+                        <li><a href="{% url 'institutes:institutes' %}?q=Software+Testing">Software Testing</a></li>
+                        <li><a href="{% url 'institutes:institutes' %}?q=AWS">AWS &amp; DevOps</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Student Helpdesk</h4>
+                    <ul class="footer-links">
+                        <li>Email: helpdesk@puneittraining.in</li>
+                        <li>Phone: +91 20 2553 4400</li>
+                        <li>Location: FC Road, Shivajinagar, Pune - 411004</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Best IT Training Pune. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

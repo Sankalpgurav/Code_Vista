@@ -1,0 +1,219 @@
+{% extends 'institutes/base.html' %}
+{% load static %}
+
+{% block title %}{{ institute.name }} ({{ institute.area }}, Pune) - Best IT Training Pune{% endblock %}
+
+{% block institutes_active %}active{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated and not user.is_staff %}
+<div class="form-card" style="margin:20px 0"><h3>Student actions</h3><form method="post" action="{% url 'institutes:toggle-favorite' institute.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'institutes:institute-detail' institute.pk %}"><button class="btn btn-outline" type="submit">Save / Remove Favourite</button></form><a class="btn btn-primary" href="{% url 'institutes:book-demo' institute.pk %}">Book Free Demo</a> <a class="btn btn-outline" href="{% url 'institutes:compare' %}?ids={{ institute.pk }}">Compare</a></div>
+{% elif not user.is_authenticated %}<p><a href="{% url 'institutes:login' %}?next={{ request.path|urlencode }}">Login to save favourites or book a demo</a></p>{% endif %}
+
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <nav class="breadcrumb animate-fade-up">
+            <a href="{% url 'institutes:home' %}">Home</a>
+            <span>›</span>
+            <a href="{% url 'institutes:institutes' %}">Pune Institutes</a>
+            <span>›</span>
+            <span>{{ institute.name }}</span>
+        </nav>
+        <h1 class="page-title animate-fade-up">{{ institute.name }}</h1>
+        <div class="page-meta animate-fade-up-delay">
+            <span class="meta-badge badge-{{ institute.training_mode }}">{{ institute.get_training_mode_display }}</span>
+            {% if institute.placement_assistance %}
+            <span class="meta-badge badge-placement">Placement Support</span>
+            {% endif %}
+            <span class="page-rating">
+                <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                </svg>
+                {{ institute.rating }} / 5.0 ({{ institute.total_reviews }} reviews)
+            </span>
+            <span class="meta-location">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                </svg>
+                {{ institute.area }}, {{ institute.city }}, {{ institute.state }}
+            </span>
+        </div>
+    </div>
+</section>
+
+<!-- Detail Content -->
+<section class="section detail-section">
+    <div class="container">
+        <div class="detail-layout">
+
+            <!-- Main Info -->
+            <div class="detail-main animate-fade-up">
+
+                <div class="detail-card">
+                    <h2 class="detail-card-title">About the Institute</h2>
+                    <p class="detail-desc">{{ institute.description }}</p>
+
+                    <div class="info-facts-grid">
+                        <div class="info-fact">
+                            <span class="fact-label">Approx. Fees</span>
+                            <span class="fact-value">{{ institute.fee_range|default:"Contact institute" }}</span>
+                        </div>
+                        <div class="info-fact">
+                            <span class="fact-label">Course Duration</span>
+                            <span class="fact-value">{{ institute.course_duration|default:"3 - 6 Months" }}</span>
+                        </div>
+                        <div class="info-fact">
+                            <span class="fact-label">Batch Timings</span>
+                            <span class="fact-value">{{ institute.batch_timings|default:"Weekday & Weekend" }}</span>
+                        </div>
+                        <div class="info-fact">
+                            <span class="fact-label">Training Mode</span>
+                            <span class="fact-value">{{ institute.get_training_mode_display }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <h2 class="detail-card-title">Courses Offered</h2>
+                    <div class="courses-grid">
+                        {% for course in institute.get_courses_list %}
+                        <a href="{% url 'institutes:institutes' %}?q={{ course|urlencode }}" class="course-chip" title="Find more Pune institutes offering {{ course }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                <polyline points="9 11 12 14 22 4"/>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                            </svg>
+                            {{ course }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <h2 class="detail-card-title">Contact &amp; Location in Pune</h2>
+                    <div class="contact-grid">
+                        <div class="contact-row">
+                            <span class="contact-label">Phone</span>
+                            <a href="tel:{{ institute.phone }}" class="contact-val">{{ institute.phone }}</a>
+                        </div>
+                        {% if institute.whatsapp_number %}
+                        <div class="contact-row">
+                            <span class="contact-label">WhatsApp</span>
+                            <a href="{{ institute.get_whatsapp_url }}" target="_blank" rel="noopener" class="contact-val">Chat on WhatsApp ({{ institute.whatsapp_number }})</a>
+                        </div>
+                        {% endif %}
+                        <div class="contact-row">
+                            <span class="contact-label">Email</span>
+                            <a href="mailto:{{ institute.email }}" class="contact-val">{{ institute.email }}</a>
+                        </div>
+                        <div class="contact-row">
+                            <span class="contact-label">Pune Address</span>
+                            <span class="contact-val">
+                                {{ institute.address }}, {{ institute.area }}, {{ institute.city }}, {{ institute.state }} - {{ institute.pincode }}
+                                <br>
+                                <a href="{{ institute.get_maps_url }}" target="_blank" rel="noopener" class="maps-link">Open in Google Maps &rarr;</a>
+                            </span>
+                        </div>
+                        {% if institute.website %}
+                        <div class="contact-row">
+                            <span class="contact-label">Website</span>
+                            <a href="{{ institute.website }}" target="_blank" rel="noopener" class="contact-val">{{ institute.website }}</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Direct Quick Enquiry Form -->
+                <div class="detail-card" id="quick-enquiry">
+                    <h2 class="detail-card-title">Send Enquiry Directly to {{ institute.name }}</h2>
+                    <p class="quick-enquiry-subtitle">Ask about upcoming Pune batches, syllabus, fees, or a free demo class.</p>
+
+                    <form method="POST" class="enquiry-form quick-enquiry-form">
+                        {% csrf_token %}
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="{{ enquiry_form.name.id_for_label }}">Your Full Name *</label>
+                                {{ enquiry_form.name }}
+                                {% if enquiry_form.name.errors %}
+                                <span class="form-error">{{ enquiry_form.name.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ enquiry_form.phone.id_for_label }}">Phone / WhatsApp *</label>
+                                {{ enquiry_form.phone }}
+                                {% if enquiry_form.phone.errors %}
+                                <span class="form-error">{{ enquiry_form.phone.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ enquiry_form.email.id_for_label }}">Email Address *</label>
+                                {{ enquiry_form.email }}
+                                {% if enquiry_form.email.errors %}
+                                <span class="form-error">{{ enquiry_form.email.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="form-group">
+                                <label for="{{ enquiry_form.course.id_for_label }}">Interested Course *</label>
+                                {{ enquiry_form.course }}
+                                {% if enquiry_form.course.errors %}
+                                <span class="form-error">{{ enquiry_form.course.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="{{ enquiry_form.preferred_training_mode.id_for_label }}">Preferred Mode *</label>
+                                {{ enquiry_form.preferred_training_mode }}
+                                {% if enquiry_form.preferred_training_mode.errors %}
+                                <span class="form-error">{{ enquiry_form.preferred_training_mode.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="{{ enquiry_form.message.id_for_label }}">Message / Questions</label>
+                                {{ enquiry_form.message }}
+                                {% if enquiry_form.message.errors %}
+                                <span class="form-error">{{ enquiry_form.message.errors.0 }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="quick-form-actions">
+                            <button type="submit" class="btn btn-primary btn-full">Send Enquiry to {{ institute.name }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="detail-sidebar animate-fade-up-delay">
+                <div class="detail-sidebar-accent">
+                    <div class="detail-sidebar-monogram">{{ institute.name|slice:":2"|upper }}</div>
+                    <div class="detail-sidebar-area">{{ institute.area }} &bull; {{ institute.city }}</div>
+                </div>
+                <div class="sidebar-card">
+                    <div class="sidebar-stat">
+                        <span class="sidebar-stat-num">{{ institute.rating }}</span>
+                        <span class="sidebar-stat-label">Student Rating</span>
+                    </div>
+                    <div class="sidebar-stat">
+                        <span class="sidebar-stat-num">{{ institute.established_year }}</span>
+                        <span class="sidebar-stat-label">Established</span>
+                    </div>
+                    <div class="sidebar-stat">
+                        <span class="sidebar-stat-num">{{ institute.total_reviews }}</span>
+                        <span class="sidebar-stat-label">Reviews</span>
+                    </div>
+                    <a href="#quick-enquiry" class="btn btn-primary btn-full" style="margin-top:16px">Quick Enquiry</a>
+                    <a href="tel:{{ institute.phone }}" class="btn btn-outline btn-full" style="margin-top:10px">Call Institute</a>
+                    {% if institute.get_whatsapp_url %}
+                    <a href="{{ institute.get_whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-full" style="margin-top:10px">WhatsApp Enquiry</a>
+                    {% endif %}
+                    <a href="mailto:{{ institute.email }}?subject=Course%20Enquiry%20-%20{{ institute.name|urlencode }}" class="btn btn-ghost btn-full" style="margin-top:10px">Email Institute</a>
+                    <a href="{{ institute.get_maps_url }}" target="_blank" rel="noopener" class="btn btn-ghost btn-full" style="margin-top:10px">View on Map</a>
+                    <a href="{% url 'institutes:institutes' %}" class="btn btn-ghost btn-full" style="margin-top:10px">&larr; Back to Pune List</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+<section class="section"><div class="container"><h2>Courses at this institute</h2><div class="card-grid">{% for course_item in institute.course_records.all %}{% if course_item.is_active %}<article class="form-card"><h3>{{ course_item.name }}</h3><p>{{ course_item.description }}</p><p>Duration: {{ course_item.duration|default:'Contact institute' }}</p><p>Fees: {% if course_item.fee %}₹{{ course_item.fee }}{% else %}Contact institute{% endif %}</p>{% if course_item.syllabus %}<details><summary>View syllabus</summary><p>{{ course_item.syllabus|linebreaksbr }}</p></details>{% endif %}</article>{% endif %}{% empty %}<p>Course details will be updated by the institute.</p>{% endfor %}</div></div></section>
+<section class="section"><div class="container"><h2>Student reviews</h2>{% for review in institute.student_reviews.all %}{% if review.is_approved %}<div class="form-card"><strong>{{ review.user.username }}</strong> · {{ review.rating }}/5<p>{{ review.comment }}</p></div>{% endif %}{% empty %}<p>No approved reviews yet.</p>{% endfor %}{% if user.is_authenticated and not user.is_staff %}<form method="post" action="{% url 'institutes:submit-review' institute.pk %}" class="form-card">{% csrf_token %}<label>Rating</label><select name="rating" class="form-select" required><option value="">Select</option>{% for n in '12345' %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select><label>Review</label><textarea name="comment" class="form-textarea" required></textarea><button class="btn btn-primary">Submit review</button></form>{% endif %}</div></section>{% endblock %}

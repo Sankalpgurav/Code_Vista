@@ -1,0 +1,78 @@
+{% extends 'institutes/base.html' %}
+{% load static %}
+
+{% block title %}Enquiry Submitted - Best IT Training Pune{% endblock %}
+
+{% block content %}
+<!-- Success Section -->
+<section class="section success-section">
+    <div class="container container-sm">
+        <div class="success-card animate-scale-in">
+            <div class="success-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M9 12l2 2 4-4"/>
+                </svg>
+            </div>
+            <h1 class="success-title">Enquiry Submitted Successfully!</h1>
+            <p class="success-desc">Thank you for your enquiry. We have received your information and will connect with you shortly.</p>
+
+            {% if enquiry %}
+            <div class="enquiry-details">
+                <h3>Your Enquiry Details</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="detail-label">Name</span>
+                        <span class="detail-value">{{ enquiry.name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Email</span>
+                        <span class="detail-value">{{ enquiry.email }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Phone</span>
+                        <span class="detail-value">{{ enquiry.phone }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Course</span>
+                        <span class="detail-value">{{ enquiry.get_course_display }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Training Mode</span>
+                        <span class="detail-value">{{ enquiry.get_preferred_training_mode_display }}</span>
+                    </div>
+                    {% if enquiry.institute %}
+                    <div class="detail-item">
+                        <span class="detail-label">Preferred Institute</span>
+                        <span class="detail-value">{{ enquiry.institute.name }} ({{ enquiry.institute.area }})</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if enquiry.institute %}
+                <div class="direct-contact-followup">
+                    <p><strong>Want an immediate response?</strong> Contact {{ enquiry.institute.name }} directly:</p>
+                    <div class="followup-buttons">
+                        <a href="tel:{{ enquiry.institute.phone }}" class="btn btn-primary btn-sm">Call {{ enquiry.institute.phone }}</a>
+                        {% if enquiry.institute.get_whatsapp_url %}
+                        <a href="{{ enquiry.institute.get_whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WhatsApp</a>
+                        {% endif %}
+                        <a href="mailto:{{ enquiry.institute.email }}" class="btn btn-outline btn-sm">Email</a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="success-actions">
+                {% if enquiry.institute %}
+                <a href="{% url 'institutes:institute-detail' enquiry.institute.pk %}" class="btn btn-primary">Back to {{ enquiry.institute.name }}</a>
+                {% else %}
+                <a href="{% url 'institutes:home' %}" class="btn btn-primary">Back to Home</a>
+                {% endif %}
+                <a href="{% url 'institutes:institutes' %}" class="btn btn-outline">Browse Pune Institutes</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,260 @@
+{% extends 'institutes/base.html' %}
+{% load static %}
+
+{% block title %}Student Enquiry - Best IT Training Pune{% endblock %}
+
+{% block enquiry_active %}active{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title animate-fade-up">Student Enquiry &amp; Direct Contact</h1>
+        <p class="page-subtitle animate-fade-up-delay">Select a Pune institute to see its direct phone/WhatsApp/address or send an enquiry form</p>
+    </div>
+</section>
+
+<!-- Enquiry Form Section -->
+<section class="section">
+    <div class="container container-md">
+        <!-- Typographic 3-Step Guidance Strip -->
+        <div class="guidance-strip animate-fade-up">
+            <h3 class="guidance-strip-title">How Student Enquiry Works</h3>
+            <div class="guidance-steps-grid">
+                <div class="guidance-step">
+                    <span class="guidance-step-num">STEP 01</span>
+                    <p>Choose a Pune institute below to reveal its direct Phone, WhatsApp &amp; Google Map.</p>
+                </div>
+                <div class="guidance-step">
+                    <span class="guidance-step-num">STEP 02</span>
+                    <p>Pick your preferred IT course &amp; Classroom / Hybrid / Online training mode.</p>
+                </div>
+                <div class="guidance-step">
+                    <span class="guidance-step-num">STEP 03</span>
+                    <p>Submit once to request fee structure, syllabus &amp; free demo session details.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Selected Institute Contact Preview -->
+        <div id="selectedInstituteCard" class="selected-institute-card" style="display: none;">
+            <div class="selected-inst-header">
+                <div>
+                    <span class="selected-inst-badge">Direct Contact Details</span>
+                    <h3 id="selInstName"></h3>
+                    <p id="selInstAddress" class="selected-inst-address"></p>
+                </div>
+                <a id="selInstDetailUrl" href="#" class="btn btn-outline btn-sm">View Institute</a>
+            </div>
+            <div class="selected-inst-meta">
+                <span><strong>Fees:</strong> <span id="selInstFees"></span></span>
+                <span><strong>Batches:</strong> <span id="selInstBatches"></span></span>
+            </div>
+            <div class="selected-inst-actions">
+                <a id="selInstCall" href="#" class="btn btn-primary btn-sm">Call Institute</a>
+                <a id="selInstWhatsApp" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WhatsApp</a>
+                <a id="selInstEmail" href="#" class="btn btn-outline btn-sm">Email</a>
+                <a id="selInstMap" href="#" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Google Map</a>
+            </div>
+        </div>
+
+        <div class="form-card animate-fade-up">
+            <div class="form-header">
+                <div class="form-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </div>
+                <h2>Quick Student Enquiry</h2>
+                <p>Fill in your details and receive fee structure, syllabus &amp; upcoming Pune batch dates</p>
+            </div>
+
+            <form method="POST" class="enquiry-form" id="enquiryForm">
+                {% csrf_token %}
+
+                <!-- Preferred Institute & Course -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Institute &amp; Course</h3>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="{{ form.institute.id_for_label }}">Preferred Pune Institute</label>
+                            {{ form.institute }}
+                            <span class="form-hint">Pick a specific institute to view its direct contact info above, or leave blank for recommendations</span>
+                            {% if form.institute.errors %}
+                            <span class="form-error">{{ form.institute.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.course.id_for_label }}">Interested Course *</label>
+                            {{ form.course }}
+                            <span class="form-hint">Select your desired IT course</span>
+                            {% if form.course.errors %}
+                            <span class="form-error">{{ form.course.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.preferred_training_mode.id_for_label }}">Preferred Training Mode *</label>
+                            {{ form.preferred_training_mode }}
+                            <span class="form-hint">Online, Offline (Pune Classroom), or Hybrid</span>
+                            {% if form.preferred_training_mode.errors %}
+                            <span class="form-error">{{ form.preferred_training_mode.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Student Contact Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.name.id_for_label }}">Full Name *</label>
+                            {{ form.name }}
+                            <span class="form-hint">Enter your full name</span>
+                            {% if form.name.errors %}
+                            <span class="form-error">{{ form.name.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.phone.id_for_label }}">Phone / WhatsApp Number *</label>
+                            {{ form.phone }}
+                            <span class="form-hint">For quick callback or batch updates</span>
+                            {% if form.phone.errors %}
+                            <span class="form-error">{{ form.phone.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="{{ form.email.id_for_label }}">Email Address *</label>
+                            {{ form.email }}
+                            <span class="form-hint">We'll send syllabus and fee details here</span>
+                            {% if form.email.errors %}
+                            <span class="form-error">{{ form.email.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Education Details -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Education Details (Optional)</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.qualification.id_for_label }}">Educational Qualification</label>
+                            {{ form.qualification }}
+                            <span class="form-hint">E.g., B.E / B.Tech, BCA, MCA, B.Sc CS</span>
+                            {% if form.qualification.errors %}
+                            <span class="form-error">{{ form.qualification.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.college.id_for_label }}">College/University</label>
+                            {{ form.college }}
+                            <span class="form-hint">E.g., SPPU, COEP, PICT, MIT-WPU</span>
+                            {% if form.college.errors %}
+                            <span class="form-error">{{ form.college.errors.0 }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Information -->
+                <div class="form-section">
+                    <h3 class="form-section-title">Your Message</h3>
+                    <div class="form-group full-width">
+                        <label for="{{ form.message.id_for_label }}">Questions or Preferred Pune Area</label>
+                        {{ form.message }}
+                        <span class="form-hint">Ask about fees, demo classes, weekend batches, or placement support</span>
+                        {% if form.message.errors %}
+                        <span class="form-error">{{ form.message.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg btn-full">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                        Submit Enquiry
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="contact-info animate-fade-up-delay">
+            <h3>Pune Student Helpdesk</h3>
+            <div class="contact-options">
+                <a href="tel:+912025534400" class="contact-option">
+                    <div class="contact-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                    </div>
+                    <div class="contact-text">
+                        <span class="contact-label">Call Pune Helpdesk</span>
+                        <span class="contact-value">+91 20 2553 4400</span>
+                    </div>
+                </a>
+                <a href="mailto:helpdesk@puneittraining.in" class="contact-option">
+                    <div class="contact-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                            <polyline points="22,6 12,13 2,6"/>
+                        </svg>
+                    </div>
+                    <div class="contact-text">
+                        <span class="contact-label">Email Helpdesk</span>
+                        <span class="contact-value">helpdesk@puneittraining.in</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const institutesData = {{ institutes_json|safe }};
+    const selectEl = document.getElementById('{{ form.institute.id_for_label }}');
+    const card = document.getElementById('selectedInstituteCard');
+    if (!selectEl || !card) return;
+
+    function updatePreview() {
+        const inst = institutesData[selectEl.value];
+        if (!inst) {
+            card.style.display = 'none';
+            return;
+        }
+        document.getElementById('selInstName').textContent = inst.name;
+        document.getElementById('selInstAddress').textContent = inst.address;
+        document.getElementById('selInstFees').textContent = inst.fee_range || 'Contact institute';
+        document.getElementById('selInstBatches').textContent = inst.batch_timings || 'Weekday & Weekend';
+        document.getElementById('selInstDetailUrl').href = inst.detail_url;
+
+        const callEl = document.getElementById('selInstCall');
+        callEl.href = 'tel:' + inst.phone;
+        callEl.textContent = 'Call ' + inst.phone;
+
+        const waEl = document.getElementById('selInstWhatsApp');
+        if (inst.whatsapp) {
+            waEl.href = inst.whatsapp;
+            waEl.style.display = 'inline-flex';
+        } else {
+            waEl.style.display = 'none';
+        }
+
+        document.getElementById('selInstEmail').href = 'mailto:' + inst.email;
+        document.getElementById('selInstMap').href = inst.maps_url;
+        card.style.display = 'block';
+    }
+
+    selectEl.addEventListener('change', updatePreview);
+    updatePreview();
+});
+</script>
+{% endblock %}
